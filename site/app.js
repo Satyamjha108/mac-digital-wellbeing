@@ -11,7 +11,7 @@ const TAB_CONTENT = {
           <div>
             <div style="font-size:1.05rem;font-weight:700;color:#fbbf24">2.92 W live draw</div>
             <div style="font-size:0.8rem;color:#94a3b8">71% · Health 100.3% · 70 cycles</div>
-            <div style="font-size:0.74rem;color:#34d399;margin-top:4px;font-weight:600">✓ 100% Energy Conserved (Blood)</div>
+            <div style="font-size:0.74rem;color:#5F8F6D;margin-top:4px;font-weight:600">✓ Residual published · ledger balanced</div>
           </div>
         </div>
       </div>
@@ -31,7 +31,7 @@ const TAB_CONTENT = {
           <div style="flex:1;min-width:90px;background:rgba(245,158,11,0.1);padding:10px;border-radius:10px"><div style="font-size:0.68rem;color:#94a3b8">CURRENT</div><strong class="mono" style="color:#fbbf24">-246 mA</strong></div>
           <div style="flex:1;min-width:90px;background:rgba(139,92,246,0.12);padding:10px;border-radius:10px"><div style="font-size:0.68rem;color:#94a3b8">GPU RAIL</div><strong class="mono" style="color:#c4b5fd">0.14 W</strong></div>
         </div>
-        <div style="font-size:0.76rem;color:#94a3b8">macOS 27.3 restricts non-sudo CPU/ANE IOReport channels; WattTrace detects this automatically and uses kernel <code>rusage_info_v6</code> nanojoules.</div>
+        <div style="font-size:0.76rem;color:#94a3b8">macOS 27.3 restricts non-sudo CPU/ANE IOReport channels; Mac Digital Wellbeing detects this automatically and uses kernel <code>rusage_info_v6</code> nanojoules.</div>
       </div>
       <div class="glass-box">
         <div style="font-size:0.78rem;font-weight:700;margin-bottom:10px;color:#34d399">Honest Split (5 mWh)</div>
@@ -166,7 +166,7 @@ function updateSim() {
   const d1 = p1 * 3.6;
   const d2 = d1 + p2 * 3.6;
   const d3 = d2 + p3 * 3.6;
-  el("donut").style.background = `conic-gradient(#10b981 0 ${d1}deg, #06b6d4 ${d1}deg ${d2}deg, #8b5cf6 ${d2}deg ${d3}deg, #f59e0b ${d3}deg 360deg)`;
+  el("donut").style.background = `conic-gradient(#5F8F6D 0 ${d1}deg, #2E6FA3 ${d1}deg ${d2}deg, #8577A0 ${d2}deg ${d3}deg, #D4962A ${d3}deg 360deg)`;
 }
 
 ["slDrain", "slW1", "slW2", "slW3", "slBase", "slBurn"].forEach((id) => {
