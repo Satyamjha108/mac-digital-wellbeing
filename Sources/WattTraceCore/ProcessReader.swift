@@ -2,7 +2,7 @@ import AppKit
 import Darwin
 import Foundation
 
-/// Reads cumulative per-process resource usage via `proc_pid_rusage` (`RUSAGE_INFO_V4`)
+/// Reads cumulative per-process resource usage via `proc_pid_rusage` (`RUSAGE_INFO_V6`)
 /// and groups helper processes cleanly under their enclosing `.app` bundle (zero sudo).
 public enum ProcessReader {
     private static let timebaseInfo: mach_timebase_info_data_t = {

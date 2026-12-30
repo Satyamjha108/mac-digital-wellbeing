@@ -37,4 +37,23 @@ struct WattTraceCoreTests {
         let grouped = ProcessReader.groupIdentity(forPath: path, fallbackName: "Helper", runningApp: nil)
         #expect(grouped.app == "Google Chrome")
     }
+
+    @Test("Store appends with O_APPEND and 0600 permissions")
+    func storeAppendAndPermissions() throws {
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mdw-test-\(UUID().uuidString).jsonl")
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        let sample = TelemetrySample(
+            ts_ms: 1000, battery_pct: 80, battery_mwh: 40_000, max_mwh: 50_000,
+            design_mah: 4600, raw_max_mah: 4600, cycles: 10, voltage_mv: 12_000,
+            system_load_mw: 5000, soc_cpu_mw: 0, soc_gpu_mw: 100, soc_ane_mw: 0,
+            external_connected: false, is_charging: false, is_idle: false, is_sleeping: false,
+            front_app: "Safari", sleep_blockers: [], apps: []
+        )
+        try WattTraceStore.appendSample(sample, to: tmp)
+        try WattTraceStore.appendSample(sample, to: tmp)
+        let stats = WattTraceStore.storageStats(for: tmp)
+        #expect(stats.lines == 2)
+        #expect(stats.permsOctal == "0600")
+    }
 }

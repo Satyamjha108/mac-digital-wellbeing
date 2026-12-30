@@ -4,16 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Mac Digital Wellbeing — Screen Time &amp; Calibrated Battery Attribution (Swift + Blood)</title>
-  <meta name="description" content="Zero-sudo, zero-Full-Disk-Access native macOS menu bar app combining exact foreground Screen Time, Apple Silicon IOReport/rusage_info_v6 battery attribution, Focus timer, Sleep Blocker alerts, and an Admin tab — verified by a Blood 0.0.27 engine.">
+  <title>Mac Digital Wellbeing: Screen Time &amp; Battery by App (macOS)</title>
+  <meta name="description" content="Zero-sudo, zero-Full-Disk-Access macOS menu bar app combining foreground Screen Time, Apple Silicon battery attribution with an honest Display &amp; System baseline, Focus timer, Sleep Blocker alerts, and an Admin tab.">
   <link rel="canonical" href="https://satyamkumar.me/mac-digital-wellbeing/">
-  <meta property="og:title" content="Mac Digital Wellbeing — Native Swift + Blood 0.0.27">
-  <meta property="og:description" content="Exact Screen Time and strictly conserved per-app battery attribution on Apple Silicon. Zero sudo, zero cloud, 2.0 KB Blood WASM widget.">
+  <meta property="og:title" content="Mac Digital Wellbeing — Screen Time &amp; Battery by App">
+  <meta property="og:description" content="The only Mac battery app that tells you what it can't measure. Zero sudo, zero cloud, local 0600 log, plus a 2.0 KB Blood WASM32 simulator.">
   <meta property="og:url" content="https://satyamkumar.me/mac-digital-wellbeing/">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://satyamkumar.me/mac-digital-wellbeing/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mac Digital Wellbeing">
-  <meta name="twitter:description" content="iOS-grade Battery + Screen Time for macOS. Powered by Swift 6.4 & Blood 0.0.27.">
+  <meta name="twitter:description" content="Screen Time &amp; honest per-app battery attribution for Apple Silicon. Zero sudo, zero cloud.">
+  <meta name="twitter:image" content="https://satyamkumar.me/mac-digital-wellbeing/og.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -53,9 +57,9 @@
         <span class="pill pill-violet">⚡ Blood 0.0.27 Verified Engine</span>
         <span class="pill pill-amber">MIT Open Source</span>
       </div>
-      <h1>See where every <span class="grad-text">watt &amp; minute</span> goes.</h1>
+      <h1><span class="grad-text">Mac Digital Wellbeing</span> — screen time &amp; battery by app.</h1>
       <p class="lead">
-        Apple gives you Screen Time on iPhone and an abstract score on Mac. <strong>Mac Digital Wellbeing</strong> brings native foreground Screen Time, calibrated nanojoule battery attribution, Focus timers, Sleep Blocker alerts, and an Admin diagnostics tab — powered by <strong>Swift 6.4</strong> and a property-tested <strong>Blood 0.0.27</strong> engine.
+        The only Mac battery app that tells you what it <em>can't</em> measure. Get native foreground Screen Time, proportional per-app battery attribution from Apple Silicon kernel nanojoules, Focus timers, Sleep Blocker alerts, and an Admin diagnostics tab — <strong>zero sudo, zero Full Disk Access, zero cloud</strong>.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/Satyamjha108/mac-digital-wellbeing/releases/latest">Download macOS Release</a>
@@ -68,8 +72,8 @@
 
       <div class="proof-strip reveal">
         <div class="proof-card">
-          <div class="proof-num" style="color:var(--emerald)">100%</div>
-          <div class="proof-label">Conserved Energy (Blood property-tested)</div>
+          <div class="proof-num" style="color:var(--emerald)">0% Lost</div>
+          <div class="proof-label">Residual accounting (honest baseline)</div>
         </div>
         <div class="proof-card">
           <div class="proof-num" style="color:var(--cyan)">2.0 KB</div>
@@ -193,22 +197,44 @@
 
     <section id="benchmark" class="wrap reveal">
       <div class="sec-head">
-        <div class="sec-kicker">Independent Review (OpenCode)</div>
-        <h2>How Mac Digital Wellbeing Stacks Up</h2>
-        <p class="sec-sub">Scored against existing macOS battery and screen-time utilities during architecture review.</p>
+        <div class="sec-kicker">Honest Feature Comparison</div>
+        <h2>How Mac Digital Wellbeing Compares</h2>
+        <p class="sec-sub">Self-compiled capability matrix (no self-assigned review scores — full methodology and trade-offs live in <code>plan.md</code>).</p>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tool</th><th>Score</th><th>Strength</th><th>Missing Piece</th></tr></thead>
+          <thead><tr><th>Tool</th><th>Per-App Energy</th><th>Screen Time</th><th>Hardware Health</th><th>Zero-sudo / Local</th><th>License / Model</th></tr></thead>
           <tbody>
-            <tr class="ours"><td><strong>Mac Digital Wellbeing</strong></td><td class="score">8.5 / 10</td><td>Honest nanojoule attribution + Screen Time + Focus + Admin + Blood engine</td><td>Pre-alpha Blood engine (local analytics only)</td></tr>
-            <tr><td>ActivityWatch</td><td>6.5 / 10</td><td>Cross-platform raw time logging</td><td>No battery attribution; non-native web UI</td></tr>
-            <tr><td>Activity Monitor</td><td>6.0 / 10</td><td>Ground-truth built-in sensors</td><td>Abstract score; resets on reboot; no Screen Time</td></tr>
-            <tr><td>Stats</td><td>5.5 / 10</td><td>Lightweight live menu bar sensors</td><td>No historical per-app drain or wellbeing</td></tr>
-            <tr><td>coconutBattery</td><td>4.5 / 10</td><td>Deep battery health &amp; cycle info</td><td>No per-app tracking or Screen Time</td></tr>
-            <tr><td>Opal</td><td>4.0 / 10</td><td>Polished mobile-first blocking</td><td>Cloud subscription; thin Mac battery telemetry</td></tr>
+            <tr class="ours"><td><strong>Mac Digital Wellbeing</strong></td><td>Proportional nJ + honest base</td><td>Foreground + idle heuristic</td><td>Yes (IOKit mAh/cycles)</td><td>Yes (0600 JSONL, no FDA)</td><td>MIT (Free)</td></tr>
+            <tr><td>Activity Monitor</td><td>Abstract 12hr score</td><td>No</td><td>No</td><td>Yes (built-in)</td><td>Included in macOS</td></tr>
+            <tr><td>coconutBattery</td><td>No</td><td>No</td><td>Deepest (Mac + iOS)</td><td>Yes</td><td>Free / Plus</td></tr>
+            <tr><td>Stats</td><td>No</td><td>No</td><td>Yes + live sensors</td><td>Yes</td><td>MIT (Free)</td></tr>
+            <tr><td>iStat Menus</td><td>Significant-energy list</td><td>No</td><td>Yes + deep sensors</td><td>Yes</td><td>Paid</td></tr>
+            <tr><td>ActivityWatch</td><td>No</td><td>Cross-platform window/URL</td><td>No</td><td>Yes (local web UI)</td><td>MPL-2.0 (Free)</td></tr>
+            <tr><td><code>macmon</code> / <code>macpow</code></td><td>SoC rails + process view</td><td>No</td><td>No</td><td>Yes (terminal only)</td><td>OSS</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section id="faq" class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">FAQ</div>
+        <h2>Common Questions</h2>
+      </div>
+      <div class="cards-3">
+        <article class="feat-card">
+          <h3>Does Mac have Digital Wellbeing?</h3>
+          <p>macOS ships Screen Time and Activity Monitor, but neither pairs foreground app usage with per-app battery Wh/mWh attribution or Sleep Blocker alerts in a single menu bar popover.</p>
+        </article>
+        <article class="feat-card">
+          <h3>Are the per-app watts exact?</h3>
+          <p>No — macOS does not put separate watt-meters on display backlight, Wi-Fi, or speakers per app. We attribute kernel <code>rusage_info_v6</code> nanojoules proportionally and explicitly reserve an honest Display &amp; System baseline.</p>
+        </article>
+        <article class="feat-card">
+          <h3>Why does Homebrew show a Gatekeeper prompt?</h3>
+          <p>Current builds are ad-hoc signed rather than Apple Developer ID notarized. Check integrity with <code>SHA256SUMS.txt</code> and allow first launch in System Settings → Privacy &amp; Security.</p>
+        </article>
       </div>
     </section>
 
@@ -246,6 +272,16 @@ Per-App Breakdown:
     </div>
   </footer>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Does Mac have Digital Wellbeing?", "acceptedAnswer": { "@type": "Answer", "text": "macOS ships Screen Time and Activity Monitor separately, but neither combines foreground app usage, proportional per-app battery attribution, and Sleep Blocker alerts in one zero-sudo menu bar app." } },
+      { "@type": "Question", "name": "Are per-app battery watts exact on macOS?", "acceptedAnswer": { "@type": "Answer", "text": "No. macOS does not expose physical per-app watt-meters for backlight, Wi-Fi, or speakers. Mac Digital Wellbeing distributes measured discharge using kernel rusage_info_v6 nanojoules and reserves an explicit Display & System baseline." } }
+    ]
+  }
+  </script>
   <script src="./app.js" type="module"></script>
 </body>
 </html>

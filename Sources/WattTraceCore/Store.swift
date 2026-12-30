@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Collects live samples, manages `samples.jsonl` (`0600`), and runs the Blood `wellbeing-engine`.
@@ -48,43 +49,66 @@ public enum WattTraceStore {
         )
     }
 
+    public static let maxLogBytes: UInt64 = 20 * 1024 * 1024 // 20 MB rotation cap
+
     public static func appendSample(_ sample: TelemetrySample, to url: URL = defaultLogURL) throws {
         let dir = url.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+
+        // Rotate when log exceeds 20 MB so long-running sampling never bloats disk.
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let size = (attrs[.size] as? NSNumber)?.uint64Value,
+           size >= maxLogBytes {
+            let rotated = url.appendingPathExtension("1")
+            try? FileManager.default.removeItem(at: rotated)
+            try? FileManager.default.moveItem(at: url, to: rotated)
+        }
 
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         var line = try encoder.encode(sample)
         line.append(0x0A) // '\n'
 
-        if !FileManager.default.fileExists(atPath: url.path) {
-            FileManager.default.createFile(
-                atPath: url.path,
-                contents: line,
-                attributes: [.posixPermissions: NSNumber(value: 0o600)]
-            )
-            return
+        // Use POSIX O_APPEND + 0600 so concurrent GUI and CLI appends never interleave.
+        let fd = open(url.path, O_WRONLY | O_APPEND | O_CREAT, S_IRUSR | S_IWUSR)
+        guard fd >= 0 else {
+            throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
         }
-
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        try handle.seekToEnd()
-        try handle.write(contentsOf: line)
+        defer { close(fd) }
+        try line.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            var written = 0
+            while written < raw.count {
+                let n = write(fd, base.advanced(by: written), raw.count - written)
+                if n < 0 {
+                    throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
+                }
+                written += n
+            }
+        }
     }
 
-    /// Locates the compiled Blood `wellbeing-engine` binary next to the CLI, inside the `.app` bundle, or in `engine/`.
+    /// Locates the compiled Blood `wellbeing-engine` binary next to the real (symlink-resolved)
+    /// executable, inside the app bundle Resources, or in standard install locations.
     public static func findEngineBinary() -> URL? {
         let fm = FileManager.default
-        let exeDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-        let candidates: [URL] = [
+        let resolvedExe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        let exeDir = resolvedExe.deletingLastPathComponent()
+        var candidates: [URL] = [
             exeDir.appendingPathComponent("wellbeing-engine"),
             exeDir.appendingPathComponent("../Resources/wellbeing-engine").standardized,
-            URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("engine/wellbeing-engine"),
-            fm.homeDirectoryForCurrentUser.appendingPathComponent("Projects folder/mac-digital-wellbeing/engine/wellbeing-engine"),
+        ]
+        if let resURL = Bundle.main.resourceURL {
+            candidates.append(resURL.appendingPathComponent("wellbeing-engine"))
+        }
+        candidates.append(contentsOf: [
+            URL(fileURLWithPath: "/Applications/MacDigitalWellbeing.app/Contents/Resources/wellbeing-engine"),
+            fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications/MacDigitalWellbeing.app/Contents/Resources/wellbeing-engine"),
             fm.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/wellbeing-engine"),
             URL(fileURLWithPath: "/opt/homebrew/bin/wellbeing-engine"),
             URL(fileURLWithPath: "/usr/local/bin/wellbeing-engine"),
-        ]
+            URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("engine/wellbeing-engine"),
+        ])
         for url in candidates where fm.isExecutableFile(atPath: url.path) {
             return url
         }
