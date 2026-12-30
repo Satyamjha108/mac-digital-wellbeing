@@ -6,22 +6,22 @@
   <meta name="color-scheme" content="dark light">
   <meta name="robots" content="index, follow">
   <title>Mac Digital Wellbeing: Screen Time &amp; Battery by App (macOS)</title>
-  <meta name="description" content="A native macOS menu bar app: exact foreground screen time per app, battery attribution from kernel nanojoules, and a published display &amp; system residual. Zero sudo, zero Full Disk Access, zero network. MIT open source.">
+  <meta name="description" content="Native macOS menu bar app: exact foreground screen time, per-app battery attribution, and a published residual. Zero sudo, zero cloud, MIT.">
   <link rel="canonical" href="https://satyamkumar.me/mac-digital-wellbeing/">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#11110E">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ECE7DC">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mac Digital Wellbeing: Screen Time &amp; Battery by App (macOS)">
-  <meta property="og:description" content="Exact foreground screen time, per-app battery attribution from kernel nanojoules, and an honest residual — in one native menu bar window. Zero sudo, zero cloud.">
+  <meta property="og:description" content="Exact foreground screen time, per-app battery attribution from kernel nanojoules, and an honest residual, in one native menu bar window. Zero sudo, zero cloud.">
   <meta property="og:url" content="https://satyamkumar.me/mac-digital-wellbeing/">
   <meta property="og:image" content="https://satyamkumar.me/mac-digital-wellbeing/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mac Digital Wellbeing — a native macOS ledger for screen time and battery attribution">
+  <meta property="og:image:alt" content="Mac Digital Wellbeing: a native macOS ledger for screen time and battery attribution">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mac Digital Wellbeing: Screen Time &amp; Battery by App (macOS)">
-  <meta name="twitter:description" content="Exact foreground screen time and per-app battery attribution, with the residual published — never hidden. Native Swift, zero sudo, zero cloud.">
+  <meta name="twitter:description" content="Exact foreground screen time and per-app battery attribution, with the residual published, never hidden. Native Swift, zero sudo, zero cloud.">
   <meta name="twitter:image" content="https://satyamkumar.me/mac-digital-wellbeing/og.png">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2311110E'/%3E%3Crect x='14' y='16' width='30' height='7' fill='%23C86D3B'/%3E%3Crect x='14' y='29' width='36' height='7' fill='%235F8F6D'/%3E%3Crect x='14' y='42' width='22' height='7' fill='%23D4962A'/%3E%3C/svg%3E">
@@ -64,7 +64,7 @@
       {
         "@type": "Question",
         "name": "Doesn't macOS already have Screen Time?",
-        "acceptedAnswer": { "@type": "Answer", "text": "It does — System Settings › Screen Time tracks app and web usage per account. Mac Digital Wellbeing is complementary: it pairs exact foreground time (frontmost app, idle- and lock-aware) with battery attribution and a permanent local JSONL history you own, in one menu-bar window. It never reads Screen Time's private database." }
+        "acceptedAnswer": { "@type": "Answer", "text": "It does. System Settings › Screen Time tracks app and web usage per account. Mac Digital Wellbeing is complementary: it pairs exact foreground time (frontmost app, idle- and lock-aware) with battery attribution and a permanent local JSONL history you own, in one menu-bar window. It never reads Screen Time's private database." }
       },
       {
         "@type": "Question",
@@ -84,7 +84,7 @@
       {
         "@type": "Question",
         "name": "Where does my data live?",
-        "acceptedAnswer": { "@type": "Answer", "text": "In one file: ~/.local/share/mac-digital-wellbeing/samples.jsonl — mode 0600, owner-only, rotated when it reaches 20 MB. The app opens zero network sockets; nothing ever leaves the machine." }
+        "acceptedAnswer": { "@type": "Answer", "text": "In one file: ~/.local/share/mac-digital-wellbeing/samples.jsonl, mode 0600, owner-only, rotated when it reaches 20 MB. The app opens zero network sockets; nothing ever leaves the machine." }
       },
       {
         "@type": "Question",
@@ -133,10 +133,10 @@
             A native macOS utility · menu bar · Apple Silicon · MIT
           </p>
           <h1 class="hero-title">Mac Digital Wellbeing
-            <span class="t-em">A ledger for every <em>watt</em> and <em>minute</em> — kept on your Mac, by your Mac.</span>
+            <span class="t-em">A ledger for every <em>watt</em> and <em>minute</em>, kept on your Mac, by your Mac.</span>
           </h1>
           <p class="hero-lead">
-            Apple gives the iPhone Screen Time and per-app battery percentages — and the Mac an abstract
+            Apple gives the iPhone Screen Time and per-app battery percentages, and the Mac an abstract
             energy score that resets on reboot. This is the missing plate: <strong>exact foreground time per
             app</strong>, <strong>per-app battery attribution</strong> read from kernel nanojoules, and a
             <strong>published residual</strong> for everything macOS will not meter. One native window; zero
@@ -151,7 +151,7 @@
             <span class="copy-tag" id="copyTag">Copy</span>
           </button>
           <p class="hero-note">
-            Ad-hoc signed — Gatekeeper may ask once (System Settings › Privacy &amp; Security).
+            Ad-hoc signed; Gatekeeper may ask once (System Settings › Privacy &amp; Security).
             Requires macOS 14+ on Apple Silicon. Notarization is on the v0.3.1 list.
           </p>
         </div>
@@ -164,8 +164,8 @@
             <div><dt>Engine</dt><dd>Blood 0.0.27 · 747 KB arm64</dd></div>
             <div><dt>Widget</dt><dd>WASM32 · 2.0 KB gzipped</dd></div>
             <div><dt>Requires</dt><dd>macOS 14+ · Apple Silicon</dd></div>
-            <div><dt>Permissions</dt><dd>none — no sudo, no FDA</dd></div>
-            <div><dt>Network</dt><dd>zero — offline by design</dd></div>
+            <div><dt>Permissions</dt><dd>none (no sudo, no FDA)</dd></div>
+            <div><dt>Network</dt><dd>zero (offline by design)</dd></div>
             <div><dt>Data</dt><dd>0600 JSONL · 20 MB rotation</dd></div>
             <div><dt>License</dt><dd>MIT</dd></div>
           </dl>
@@ -194,7 +194,7 @@
         <span><i class="swatch" style="background:var(--sage)"></i>Apps 66.1</span>
         <span><i class="swatch" style="background:var(--ochre)"></i>Display &amp; system residual 30.5</span>
         <span><i class="swatch" style="background:var(--cobalt)"></i>Sleep drain 2.9</span>
-        <span aria-hidden="true">—</span>
+        <span aria-hidden="true">&middot;</span>
         <span>an afternoon, 3,405 mWh accounted</span>
       </p>
     </div>
@@ -206,7 +206,7 @@
           <p class="kicker"><span class="k-no">01</span><span class="k-rule" aria-hidden="true"></span>The App</p>
           <h2>Four plates in one <em>quiet</em> window.</h2>
           <p class="sec-sub">
-            Overview, Battery, Focus and Admin — the entire interface, no settings maze, no onboarding tour.
+            Overview, Battery, Focus and Admin: the entire interface, no settings maze, no onboarding tour.
             Click through the tabs; this is the real SwiftUI panel set, not a mockup.
           </p>
         </header>
@@ -226,7 +226,7 @@
         </div>
 
         <p class="fig-caption">
-          Sample data from a real afternoon on Apple Silicon. The same numbers the CLI exports — nothing here is staged.
+          Sample data from a real afternoon on Apple Silicon. The same numbers the CLI exports; nothing here is staged.
         </p>
       </div>
     </section>
@@ -239,7 +239,7 @@
           <h2>The ledger, computed <em>live</em> in this page.</h2>
           <p class="sec-sub">
             Not a decorative chart. The sliders drive the same <code>Blood 0.0.27</code> engine that ships inside
-            the app, compiled to a 2.0&nbsp;KB gzipped WASM32 module. Integer math, no rounding tricks — and the
+            the app, compiled to a 2.0&nbsp;KB gzipped WASM32 module. Integer math, no rounding tricks, and the
             residual is printed, never hidden.
           </p>
         </header>
@@ -285,16 +285,16 @@
               </div>
             </div>
             <div class="sim-legend">
-              <div class="legend-row"><span><i class="swatch" style="background:var(--sage)"></i>IDE / coding</span><strong id="outA1">—</strong></div>
-              <div class="legend-row"><span><i class="swatch" style="background:var(--cobalt)"></i>Browser</span><strong id="outA2">—</strong></div>
-              <div class="legend-row"><span><i class="swatch" style="background:var(--plum)"></i>Background</span><strong id="outA3">—</strong></div>
-              <div class="legend-row"><span><i class="swatch" style="background:var(--ochre)"></i>Display &amp; system <em style="font-style:normal;color:var(--ink-3)">(residual)</em></span><strong id="outBase">—</strong></div>
-              <div class="legend-row sum"><span>Σ ledger sum</span><strong id="outSum">—</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--sage)"></i>IDE / coding</span><strong id="outA1">--</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--cobalt)"></i>Browser</span><strong id="outA2">--</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--plum)"></i>Background</span><strong id="outA3">--</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--ochre)"></i>Display &amp; system <em style="font-style:normal;color:var(--ink-3)">(residual)</em></span><strong id="outBase">--</strong></div>
+              <div class="legend-row sum"><span>Σ ledger sum</span><strong id="outSum">--</strong></div>
             </div>
             <p class="sim-note">
               invariant, checked by <code>std.Tape</code> property tests:<br>
               <code>apps + residual + sleep ≡ drain</code><br>
-              the residual is the honest part — backlight, radios and shared DRAM
+              the residual is the honest part: backlight, radios and shared DRAM
               that macOS will not meter per app.
             </p>
           </div>
@@ -307,14 +307,14 @@
       <div class="wrap">
         <header class="sec-head reveal">
           <p class="kicker"><span class="k-no">03</span><span class="k-rule" aria-hidden="true"></span>Method</p>
-          <h2>Every milli-watt-hour accounted for — <em>including the unmeasurable ones.</em></h2>
+          <h2>Every milli-watt-hour accounted for, <em>including the unmeasurable ones.</em></h2>
         </header>
 
         <div class="method-grid">
           <div class="method-copy reveal">
             <p class="dropcap">
               The Mac will tell you its battery percentage and, if you ask nicely, an abstract
-              “Energy Impact” score — a number that belongs to no one and resets on every reboot.
+              “Energy Impact” score, a number that belongs to no one and resets on every reboot.
               It will not tell you <strong>which app spent your charge</strong>. So this app keeps its own books.
             </p>
             <p>
@@ -322,11 +322,11 @@
               <strong>GPU power rail</strong> from IOReport, and every process's cumulative
               <strong>CPU energy in nanojoules</strong> from the kernel (<code>proc_pid_rusage</code>,
               <code>RUSAGE_INFO_V6</code>). Between two samples, the Blood engine splits the measured
-              drain across apps in proportion to their energy deltas — falling back to CPU time,
+              drain across apps in proportion to their energy deltas, falling back to CPU time,
               wakeups and disk I/O on macOS builds that hide the CPU rail from non-root readers.
             </p>
             <p>
-              What cannot be attributed — the backlight, the radios, shared memory — is never laundered
+              What cannot be attributed (the backlight, the radios, shared memory) is never laundered
               into an app's column. It is printed as the <strong>display &amp; system residual</strong>,
               and the ledger always sums. That is bookkeeping you can check, not physics we fabricated.
             </p>
@@ -345,7 +345,7 @@
               <div class="lp-row"><i class="swatch" style="background:var(--sage)"></i><span>Attributed apps</span><span class="lp-dots" aria-hidden="true"></span><span class="lp-val">3 mWh</span></div>
               <div class="lp-row"><i class="swatch" style="background:var(--ochre)"></i><span>Display &amp; system residual</span><span class="lp-dots" aria-hidden="true"></span><span class="lp-val">2 mWh</span></div>
               <div class="lp-row"><i class="swatch" style="background:var(--cobalt)"></i><span>Sleep drain</span><span class="lp-dots" aria-hidden="true"></span><span class="lp-val">0 mWh</span></div>
-              <div class="lp-total"><span>Total drain — battery Δ</span><span class="lp-dots" aria-hidden="true"></span><span class="lp-val">5 mWh</span></div>
+              <div class="lp-total"><span>Total drain (battery Δ)</span><span class="lp-dots" aria-hidden="true"></span><span class="lp-val">5 mWh</span></div>
               <p class="lp-foot">Residual = the unmetered: backlight, Wi-Fi, speakers, DRAM. Published, not hidden.</p>
             </div>
           </div>
@@ -358,7 +358,7 @@
       <div class="wrap">
         <header class="sec-head reveal">
           <p class="kicker"><span class="k-no">04</span><span class="k-rule" aria-hidden="true"></span>Field Notes</p>
-          <h2>What the shelf does — <em>and what it doesn't.</em></h2>
+          <h2>What the shelf does, <em>and what it doesn't.</em></h2>
           <p class="sec-sub">A comparison without scores. A table that grades its own author is an ad; this one lists facts, including our own gaps.</p>
         </header>
 
@@ -419,7 +419,7 @@
           <div class="clause" style="--chip:var(--copper)">
             <p class="clause-no">I.</p>
             <h3>No sudo</h3>
-            <p>Everything is userspace: IOKit, IOReport, <code>rusage</code>, NSWorkspace. No helper daemons, no privilege escalation — ever.</p>
+            <p>Everything is userspace: IOKit, IOReport, <code>rusage</code>, NSWorkspace. No helper daemons, no privilege escalation, ever.</p>
           </div>
           <div class="clause" style="--chip:var(--cobalt)">
             <p class="clause-no">II.</p>
@@ -434,7 +434,7 @@
           <div class="clause" style="--chip:var(--sage)">
             <p class="clause-no">IV.</p>
             <h3>One file, one owner</h3>
-            <p><code>~/.local/share/mac-digital-wellbeing/samples.jsonl</code>, mode 0600, rotated at 20 MB. Delete it and the ledger is gone — that's the point.</p>
+            <p><code>~/.local/share/mac-digital-wellbeing/samples.jsonl</code>, mode 0600, rotated at 20 MB. Delete it and the ledger is gone; that's the point.</p>
           </div>
         </div>
       </div>
@@ -452,10 +452,10 @@
         <div class="term reveal">
           <div class="term-bar" aria-hidden="true">
             <i style="background:var(--vermilion)"></i><i style="background:var(--ochre)"></i><i style="background:var(--sage)"></i>
-            <span class="term-title">zsh — wellbeing</span>
+            <span class="term-title">zsh · wellbeing</span>
           </div>
           <pre><span class="cmd">$ wellbeing report</span>
-<span class="k">Mac Digital Wellbeing</span> — Blood 0.0.27
+<span class="k">Mac Digital Wellbeing</span> · Blood 0.0.27
 <span class="dim">──────────────────────────────────────────────</span>
 <span class="k">Battery</span>      <span class="num">71% → 71%</span> · <span class="num">5 mWh</span> · avg <span class="num">2.92 W</span>
 <span class="k">Screen time</span>  <span class="num">6 s</span> active · <span class="num">0 s</span> sleep · 3 intervals
@@ -483,7 +483,7 @@
         <div class="faq reveal">
           <details>
             <summary>Doesn't macOS already have Screen Time?</summary>
-            <p class="faq-a">It does — System Settings › Screen Time tracks app and web usage per account. Mac Digital Wellbeing is complementary: it pairs exact foreground time (frontmost app, idle- and lock-aware) with battery attribution and a permanent local JSONL history you own, in one menu-bar window. It never reads Screen Time's private database.</p>
+            <p class="faq-a">It does. System Settings › Screen Time tracks app and web usage per account. Mac Digital Wellbeing is complementary: it pairs exact foreground time (frontmost app, idle- and lock-aware) with battery attribution and a permanent local JSONL history you own, in one menu-bar window. It never reads Screen Time's private database.</p>
           </details>
           <details>
             <summary>How is per-app battery use measured?</summary>
@@ -499,7 +499,7 @@
           </details>
           <details>
             <summary>Where does my data live?</summary>
-            <p class="faq-a">In one file: <code>~/.local/share/mac-digital-wellbeing/samples.jsonl</code> — mode 0600, owner-only, rotated when it reaches 20 MB. The app opens zero network sockets; nothing ever leaves the machine.</p>
+            <p class="faq-a">In one file: <code>~/.local/share/mac-digital-wellbeing/samples.jsonl</code>, mode 0600, owner-only, rotated when it reaches 20 MB. The app opens zero network sockets; nothing ever leaves the machine.</p>
           </details>
           <details>
             <summary>What does it cost, and how do I install it?</summary>
@@ -515,7 +515,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div class="footer-sig">
-          <p>Printed on your Mac, in five inks — never in a cloud.</p>
+          <p>Printed on your Mac, in five inks, never in a cloud.</p>
           <p class="sig-sub">Mac Digital Wellbeing · v0.3.0 · native Swift + Blood 0.0.27</p>
         </div>
         <div class="footer-cols">
@@ -533,12 +533,18 @@
           </div>
         </div>
       </div>
-      <div class="footer-bottom">
+<div class="footer-bottom">
         <span>© 2026 Satyam Kumar · MIT · set in Newsreader, Instrument Sans &amp; IBM Plex Mono</span>
         <span class="ink-strip" aria-hidden="true">
           <i style="background:var(--copper)"></i><i style="background:var(--sage)"></i><i style="background:var(--ochre)"></i><i style="background:var(--cobalt)"></i><i style="background:var(--vermilion)"></i>
         </span>
-        <span>no analytics · no cookies · no cloud</span>
+        <span>
+          More from the studio ·
+          <a href="https://satyamkumar.me/tare-mac/">Tare Suite</a> ·
+          <a href="https://satyamkumar.me/phone-link-mac/">Phone Link</a> ·
+          <a href="https://satyamkumar.me/maclink-hotspot/">MacLink</a> ·
+          <a href="https://satyamkumar.me/">satyamkumar.me</a>
+        </span>
       </div>
     </div>
   </footer>
