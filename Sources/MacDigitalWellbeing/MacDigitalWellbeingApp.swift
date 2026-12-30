@@ -197,48 +197,49 @@ final class WellbeingModel: ObservableObject {
         guard !isPolling else { return }
         isPolling = true
         let localSampler = self.sampler
-        Task.detached(priority: .utility) { [weak self] in
-            let snap = localSampler.collect(recordSample: recordSample)
-            await MainActor.run {
-                guard let self else { return }
-                self.isPolling = false
-                withAnimation(.easeOut(duration: 0.3)) {
-                    self.battery = snap.battery
-                    if let b = snap.battery {
-                        self.powerHistory.append(b.dischargeWatts)
-                        if self.powerHistory.count > 28 { self.powerHistory.removeFirst() }
-                    }
-                    self.rails = PowerRails(
-                        cpuMw: Int(snap.sample?.soc_cpu_mw ?? 0),
-                        gpuMw: Int(snap.sample?.soc_gpu_mw ?? 0),
-                        aneMw: Int(snap.sample?.soc_ane_mw ?? 0),
-                        dramMw: 0,
-                        available: (snap.sample?.soc_cpu_mw ?? 0) > 0 || (snap.sample?.soc_gpu_mw ?? 0) > 0
-                    )
-                    self.screenState = snap.screenState
-                    self.blockers = snap.sample?.sleep_blockers ?? []
-                    self.storageBytes = snap.storageBytes
-                    self.storageLines = snap.storageLines
-                    self.storagePerms = snap.storagePerms
-                    self.enginePath = snap.enginePath
-                    if let parsed = snap.report {
-                        self.report = parsed
-                    }
+        Task { @MainActor [weak self] in
+            let snap = await Task.detached(priority: .utility) {
+                localSampler.collect(recordSample: recordSample)
+            }.value
+            guard let self else { return }
+            self.isPolling = false
+            withAnimation(.easeOut(duration: 0.3)) {
+                self.battery = snap.battery
+                if let b = snap.battery {
+                    self.powerHistory.append(b.dischargeWatts)
+                    if self.powerHistory.count > 28 { self.powerHistory.removeFirst() }
+                }
+                self.rails = PowerRails(
+                    cpuMw: Int(snap.sample?.soc_cpu_mw ?? 0),
+                    gpuMw: Int(snap.sample?.soc_gpu_mw ?? 0),
+                    aneMw: Int(snap.sample?.soc_ane_mw ?? 0),
+                    dramMw: 0,
+                    available: (snap.sample?.soc_cpu_mw ?? 0) > 0 || (snap.sample?.soc_gpu_mw ?? 0) > 0
+                )
+                self.screenState = snap.screenState
+                self.blockers = snap.sample?.sleep_blockers ?? []
+                self.storageBytes = snap.storageBytes
+                self.storageLines = snap.storageLines
+                self.storagePerms = snap.storagePerms
+                self.enginePath = snap.enginePath
+                if let parsed = snap.report {
+                    self.report = parsed
                 }
             }
         }
     }
 
     func runEngineSelfTest() {
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let msg: String
-            do {
-                let out = try WattTraceStore.runEngine(format: "text")
-                msg = out.contains("Residual") || out.contains("PASS") ? "Engine OK · residual verified" : "Engine ran cleanly"
-            } catch {
-                msg = "Error: \(error.localizedDescription)"
-            }
-            await MainActor.run { self?.flashToast(msg) }
+        Task { @MainActor [weak self] in
+            let msg = await Task.detached(priority: .userInitiated) { () -> String in
+                do {
+                    let out = try WattTraceStore.runEngine(format: "text")
+                    return out.contains("Residual") || out.contains("PASS") ? "Engine OK · residual verified" : "Engine ran cleanly"
+                } catch {
+                    return "Error: \(error.localizedDescription)"
+                }
+            }.value
+            self?.flashToast(msg)
         }
     }
 
