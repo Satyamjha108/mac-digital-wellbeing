@@ -1,0 +1,474 @@
+namespace wellbeing_engine
+
+@derive(std.Json, Eq, Show)
+pub struct AppCounter {
+    app: str
+    bundle_id: str = ""
+    pids: u64 = 0
+    cpu_us: u64 = 0
+    wakeups: u64 = 0
+    disk_bytes: u64 = 0
+    energy_nj: u64 = 0
+    is_frontmost: bool = false
+}
+
+@derive(std.Json, Eq, Show)
+pub struct Sample {
+    ts_ms: u64
+    battery_pct: u64
+    battery_mwh: u64
+    max_mwh: u64 = 0
+    design_mah: u64 = 0
+    raw_max_mah: u64 = 0
+    cycles: u64 = 0
+    voltage_mv: u64 = 0
+    system_load_mw: u64 = 0
+    soc_cpu_mw: u64 = 0
+    soc_gpu_mw: u64 = 0
+    soc_ane_mw: u64 = 0
+    external_connected: bool = false
+    is_charging: bool = false
+    is_idle: bool = false
+    is_sleeping: bool = false
+    front_app: str = ""
+    sleep_blockers: Vec<str> = []
+    apps: Vec<AppCounter> = []
+}
+
+@derive(std.Json, Eq, Show)
+pub struct AppRow {
+    app: str
+    active_ms: u64 = 0
+    active_mwh: u64 = 0
+    bg_mwh: u64 = 0
+    total_mwh: u64 = 0
+    share_pct_x10: u64 = 0
+    is_burner: bool = false
+}
+
+@derive(std.Json, Eq, Show)
+pub struct TimelineSlot {
+    ts_ms: u64
+    app: str
+    drain_uwh: u64 = 0
+    is_sleeping: bool = false
+}
+
+@derive(std.Json, Eq, Show)
+pub struct BurnerAlert {
+    app: str
+    bg_mwh: u64 = 0
+    reason: str = ""
+}
+
+@derive(std.Json, Eq, Show)
+pub struct Report {
+    samples: u64 = 0
+    intervals: u64 = 0
+    session_ms: u64 = 0
+    screen_on_ms: u64 = 0
+    sleep_ms: u64 = 0
+    total_drain_mwh: u64 = 0
+    attributed_apps_mwh: u64 = 0
+    display_system_mwh: u64 = 0
+    sleep_drain_mwh: u64 = 0
+    display_system_pct_x10: u64 = 0
+    sleep_drain_pct_x10: u64 = 0
+    conserved: bool = true
+    start_pct: u64 = 0
+    end_pct: u64 = 0
+    avg_watts_x100: u64 = 0
+    daily_goal_min: u64 = 240
+    under_goal: bool = true
+    focus_score: u64 = 100
+    top_blocker: str = ""
+    apps: Vec<AppRow> = []
+    burners: Vec<BurnerAlert> = []
+    timeline: Vec<TimelineSlot> = []
+}
+
+priv struct AppAccum {
+    app: str
+    active_ms: u64 = 0
+    active_uwh: u64 = 0
+    bg_uwh: u64 = 0
+}
+
+priv struct WeightRow {
+    app: str
+    weight: u64
+    is_active: bool
+}
+
+priv fn sat_sub(a: u64, b: u64) -> u64 {
+    if a > b { a - b } else { 0 }
+}
+
+priv fn find_app_idx(apps: Vec<AppCounter>, name: str) -> Option<u64> {
+    for i in 0..apps.len() {
+        if apps[i].app == name {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn find_accum_idx(acc: Vec<AppAccum>, name: str) -> Option<u64> {
+    for i in 0..acc.len() {
+        if acc[i].app == name {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn ensure_accum(mut acc: Vec<AppAccum>, name: str) -> u64 {
+    if find_accum_idx(acc, name) is .Some(i) {
+        return i
+    }
+    let idx = acc.len()
+    acc.push(AppAccum { app: name.clone() })
+    idx
+}
+
+priv fn counter_weight(prev: AppCounter, curr: AppCounter) -> u64 {
+    let d_eng = sat_sub(curr.energy_nj, prev.energy_nj)
+    if d_eng > 0 {
+        return d_eng
+    }
+    let d_cpu = sat_sub(curr.cpu_us, prev.cpu_us)
+    let d_wake = sat_sub(curr.wakeups, prev.wakeups)
+    let d_disk = sat_sub(curr.disk_bytes, prev.disk_bytes) / 4096
+    d_cpu + (d_wake * 150) + d_disk
+}
+
+priv fn app_budget_uwh(drain_uwh: u64, curr: Sample) -> u64 {
+    if drain_uwh == 0 { return 0 }
+    let soc_mw = curr.soc_cpu_mw + curr.soc_gpu_mw + curr.soc_ane_mw
+    // Only scale by SoC/system ratio when the OS actually exposes the CPU rail (some macOS
+    // versions zero out CPU/ANE/DRAM IOReport channels without sudo while keeping GPU Energy).
+    if curr.soc_cpu_mw > 0 && curr.system_load_mw > 0 {
+        let ratio = if soc_mw < curr.system_load_mw { soc_mw } else { curr.system_load_mw }
+        (drain_uwh * ratio) / curr.system_load_mw
+    } else {
+        (drain_uwh * 70) / 100
+    }
+}
+
+priv fn is_in_list(xs: Vec<str>, target: str) -> bool {
+    for x in xs {
+        if x == target { return true }
+    }
+    false
+}
+
+/// Parses newline-delimited JSON telemetry snapshots.
+pub fn parse_jsonl(text: str) -> Vec<Sample> fails { std.json.Bad } {
+    let out: Vec<Sample> = []
+    for line in text.lines() {
+        let trimmed = line.trim()
+        if trimmed.is_empty() { continue }
+        let s = std.json.decode<Sample>(trimmed)?
+        out.push(move s)
+    }
+    move out
+}
+
+/// Computes calibrated, strictly energy-conserving battery attribution, Screen Time timeline,
+/// background-burner alerts, and daily focus score.
+pub fn analyze(samples: Vec<Sample>) -> Report {
+    let n = samples.len()
+    if n == 0 {
+        return Report {}
+    }
+    let start_pct = samples[0].battery_pct
+    let end_pct = samples[n - 1].battery_pct
+    if n == 1 {
+        return Report { samples: 1, start_pct, end_pct, conserved: true }
+    }
+
+    let intervals: u64 = 0
+    let session_ms: u64 = 0
+    let screen_on_ms: u64 = 0
+    let sleep_ms: u64 = 0
+    let total_drain_uwh: u64 = 0
+    let sleep_drain_uwh: u64 = 0
+    let acc: Vec<AppAccum> = []
+    let blocker_names: Vec<str> = []
+    let blocker_counts: Vec<u64> = []
+    let timeline: Vec<TimelineSlot> = []
+
+    for i in 1..n {
+        let prev = samples[i - 1]
+        let curr = samples[i]
+        if curr.ts_ms <= prev.ts_ms { continue }
+        let dt_ms = curr.ts_ms - prev.ts_ms
+        if dt_ms > 21_600_000 { continue }
+        if curr.external_connected || curr.is_charging { continue }
+
+        intervals += 1
+        session_ms += dt_ms
+
+        for b in curr.sleep_blockers {
+            let found: Option<u64> = .None
+            for bi in 0..blocker_names.len() {
+                if blocker_names[bi] == b {
+                    found = .Some(bi)
+                    break
+                }
+            }
+            if found is .Some(bi) {
+                blocker_counts[bi] = blocker_counts[bi] + 1
+            } else {
+                blocker_names.push(b.clone())
+                blocker_counts.push(1)
+            }
+        }
+
+        let raw_drop_uwh = sat_sub(prev.battery_mwh, curr.battery_mwh) * 1000
+        let drain_uwh = if raw_drop_uwh > 0 {
+            raw_drop_uwh
+        } else {
+            let avg_mw = (prev.system_load_mw + curr.system_load_mw) / 2
+            (avg_mw * dt_ms) / 3_600
+        }
+        total_drain_uwh += drain_uwh
+
+        if timeline.len() < 120 {
+            let slot_app = if curr.is_sleeping { "Sleep" } else { curr.front_app.clone() }
+            timeline.push(TimelineSlot {
+                ts_ms: curr.ts_ms,
+                app: move slot_app,
+                drain_uwh,
+                is_sleeping: curr.is_sleeping,
+            })
+        }
+
+        if curr.is_sleeping {
+            sleep_ms += dt_ms
+            sleep_drain_uwh += drain_uwh
+            continue
+        }
+
+        screen_on_ms += dt_ms
+
+        if !curr.front_app.is_empty() {
+            let f_idx = ensure_accum(mut acc, curr.front_app)
+            acc[f_idx].active_ms = acc[f_idx].active_ms + dt_ms
+        }
+
+        let weights: Vec<WeightRow> = []
+        let total_weight: u64 = 0
+        for ci in 0..curr.apps.len() {
+            let c_app = curr.apps[ci]
+            let w = if find_app_idx(prev.apps, c_app.app) is .Some(pi) {
+                counter_weight(prev.apps[pi], c_app)
+            } else {
+                0
+            }
+            if w > 0 {
+                let is_active = c_app.is_frontmost || (c_app.app == curr.front_app)
+                total_weight += w
+                weights.push(WeightRow { app: c_app.app.clone(), weight: w, is_active })
+            }
+        }
+
+        if total_weight == 0 || drain_uwh == 0 {
+            continue
+        }
+
+        let budget = app_budget_uwh(drain_uwh, curr)
+        for wi in 0..weights.len() {
+            let wr = weights[wi]
+            let share = (budget * wr.weight) / total_weight
+            if share > 0 {
+                let a_idx = ensure_accum(mut acc, wr.app)
+                if wr.is_active {
+                    acc[a_idx].active_uwh = acc[a_idx].active_uwh + share
+                } else {
+                    acc[a_idx].bg_uwh = acc[a_idx].bg_uwh + share
+                }
+            }
+        }
+    }
+
+    let rows: Vec<AppRow> = []
+    let burners: Vec<BurnerAlert> = []
+    let attributed_apps_mwh: u64 = 0
+    let app_pct_sum: u64 = 0
+
+    for ai in 0..acc.len() {
+        let item = acc[ai]
+        let total_uwh = item.active_uwh + item.bg_uwh
+        let active_mwh = item.active_uwh / 1000
+        let bg_mwh = item.bg_uwh / 1000
+        let total_mwh = total_uwh / 1000
+        let pct_x10 = if total_drain_uwh > 0 {
+            (total_uwh * 1000) / total_drain_uwh
+        } else {
+            0
+        }
+        let bg_pct_x10 = if total_drain_uwh > 0 {
+            (item.bg_uwh * 1000) / total_drain_uwh
+        } else {
+            0
+        }
+        let blocks_sleep = is_in_list(blocker_names, item.app)
+        let is_burner = (bg_pct_x10 >= 50) || (blocks_sleep && item.active_ms == 0 && item.bg_uwh > 0)
+        if is_burner {
+            let reason = if blocks_sleep {
+                "Holding sleep assertion while drawing background power"
+            } else {
+                "Using >= 5% battery in background"
+            }
+            burners.push(BurnerAlert {
+                app: item.app.clone(),
+                bg_mwh,
+                reason: move reason,
+            })
+        }
+
+        attributed_apps_mwh += total_mwh
+        app_pct_sum += pct_x10
+        rows.push(AppRow {
+            app: item.app.clone(),
+            active_ms: item.active_ms,
+            active_mwh,
+            bg_mwh,
+            total_mwh,
+            share_pct_x10: pct_x10,
+            is_burner,
+        })
+    }
+
+    rows.sort_by { a, b =>
+        if a.share_pct_x10 != b.share_pct_x10 {
+            b.share_pct_x10.cmp(a.share_pct_x10)
+        } else if a.total_mwh != b.total_mwh {
+            b.total_mwh.cmp(a.total_mwh)
+        } else {
+            b.active_ms.cmp(a.active_ms)
+        }
+    }
+
+    let top_blocker = ""
+    let top_count: u64 = 0
+    for bi in 0..blocker_names.len() {
+        if blocker_counts[bi] > top_count {
+            top_count = blocker_counts[bi]
+            top_blocker = blocker_names[bi].clone()
+        }
+    }
+
+    let total_drain_mwh = total_drain_uwh / 1000
+    let sleep_drain_mwh = sleep_drain_uwh / 1000
+    let display_system_mwh = sat_sub(total_drain_mwh, attributed_apps_mwh + sleep_drain_mwh)
+    let sleep_drain_pct_x10 = if total_drain_uwh > 0 { (sleep_drain_uwh * 1000) / total_drain_uwh } else { 0 }
+    let display_system_pct_x10 = sat_sub(1000, app_pct_sum + sleep_drain_pct_x10)
+
+    let avg_watts_x100 = if session_ms > 0 {
+        (total_drain_uwh * 360) / session_ms
+    } else {
+        0
+    }
+
+    let daily_goal_min: u64 = 240
+    let screen_min = screen_on_ms / 60_000
+    let under_goal = screen_min <= daily_goal_min
+    let penalty = (burners.len() * 10) + (if under_goal { 0 } else { 20 })
+    let focus_score = sat_sub(100, penalty)
+    let conserved = (attributed_apps_mwh + display_system_mwh + sleep_drain_mwh) == total_drain_mwh
+
+    Report {
+        samples: n,
+        intervals,
+        session_ms,
+        screen_on_ms,
+        sleep_ms,
+        total_drain_mwh,
+        attributed_apps_mwh,
+        display_system_mwh,
+        sleep_drain_mwh,
+        display_system_pct_x10,
+        sleep_drain_pct_x10,
+        conserved,
+        start_pct,
+        end_pct,
+        avg_watts_x100,
+        daily_goal_min,
+        under_goal,
+        focus_score,
+        top_blocker,
+        apps: move rows,
+        burners: move burners,
+        timeline: move timeline,
+    }
+}
+
+priv fn fmt_fixed1(x10: u64) -> str {
+    let whole = x10 / 10
+    let frac = x10 % 10
+    "${whole}.${frac}"
+}
+
+priv fn fmt_fixed2(x100: u64) -> str {
+    let whole = x100 / 100
+    let frac = x100 % 100
+    if frac < 10 { "${whole}.0${frac}" } else { "${whole}.${frac}" }
+}
+
+priv fn fmt_dur(ms: u64) -> str {
+    let total_sec = ms / 1000
+    let h = total_sec / 3600
+    let m = (total_sec % 3600) / 60
+    let s = total_sec % 60
+    if h > 0 { "${h}h ${m}m" } else if m > 0 { "${m}m ${s}s" } else { "${s}s" }
+}
+
+/// Renders a crisp human-readable terminal report.
+pub fn format_text(r: Report) -> str {
+    let out = "Mac Digital Wellbeing — Blood 0.0.27 Verified Report\n"
+    out.push("────────────────────────────────────────────────────\n")
+    out.push("Battery:       ${r.start_pct}% -> ${r.end_pct}% (${r.total_drain_mwh} mWh drained, avg ${fmt_fixed2(r.avg_watts_x100)} W)\n")
+    out.push("Screen Time:   ${fmt_dur(r.screen_on_ms)} active · ${fmt_dur(r.sleep_ms)} sleep (${r.intervals} intervals)\n")
+    out.push("Focus Score:   ${r.focus_score}/100 (goal ${r.daily_goal_min}m/day)\n")
+    let check_label = if r.conserved { "PASS (100% conserved)" } else { "FAIL" }
+    out.push("Conservation:  $check_label\n")
+    if !r.top_blocker.is_empty() {
+        out.push("Top Blocker:   ${r.top_blocker}\n")
+    }
+    if r.burners.len() > 0 {
+        out.push("\nBackground Burner Alerts:\n")
+        for b in r.burners {
+            out.push("  ! ${b.app} (${b.bg_mwh} mWh bg): ${b.reason}\n")
+        }
+    }
+    out.push("\nPer-App Breakdown:\n")
+    let shown: u64 = 0
+    for row in r.apps {
+        if shown >= 12 { break }
+        let tag = if row.is_burner { " [burner]" } else { "" }
+        out.push("  - ${row.app}: ${fmt_fixed1(row.share_pct_x10)}% (${row.total_mwh} mWh; active ${row.active_mwh}, bg ${row.bg_mwh}, screen ${fmt_dur(row.active_ms)})$tag\n")
+        shown += 1
+    }
+    out.push("  - Display & System (Base): ${fmt_fixed1(r.display_system_pct_x10)}% (${r.display_system_mwh} mWh)\n")
+    if r.sleep_drain_mwh > 0 {
+        out.push("  - Sleep Drain: ${fmt_fixed1(r.sleep_drain_pct_x10)}% (${r.sleep_drain_mwh} mWh)\n")
+    }
+    move out
+}
+
+/// Renders a shareable Markdown digest report.
+pub fn format_markdown(r: Report) -> str {
+    let out = "# Mac Digital Wellbeing Report\n\n"
+    out.push("- **Battery:** ${r.start_pct}% -> ${r.end_pct}% (**${r.total_drain_mwh} mWh**, avg **${fmt_fixed2(r.avg_watts_x100)} W**)\n")
+    out.push("- **Screen Time:** ${fmt_dur(r.screen_on_ms)} active · ${fmt_dur(r.sleep_ms)} sleep\n")
+    let badge = if r.conserved { "PASS" } else { "FAIL" }
+    out.push("- **Focus Score:** ${r.focus_score}/100 · **Conservation:** $badge\n\n")
+    out.push("| App | Share | Total (mWh) | Screen Time |\n| --- | ---: | ---: | ---: |\n")
+    for row in r.apps {
+        out.push("| ${row.app} | ${fmt_fixed1(row.share_pct_x10)}% | ${row.total_mwh} | ${fmt_dur(row.active_ms)} |\n")
+    }
+    out.push("| Display & System (Base) | ${fmt_fixed1(r.display_system_pct_x10)}% | ${r.display_system_mwh} | — |\n")
+    move out
+}

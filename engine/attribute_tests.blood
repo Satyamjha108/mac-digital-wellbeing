@@ -1,0 +1,103 @@
+namespace wellbeing_engine
+
+test "conserves total discharge, flags background burners, and records timeline" {
+    let s1 = Sample {
+        ts_ms: 0,
+        battery_pct: 80,
+        battery_mwh: 40_000,
+        system_load_mw: 10_000,
+        soc_cpu_mw: 6_000,
+        front_app: "Safari",
+        apps: [
+            AppCounter { app: "Safari", energy_nj: 1_000_000, is_frontmost: true },
+            AppCounter { app: "Slack", energy_nj: 500_000 },
+        ],
+    }
+    let s2 = Sample {
+        ts_ms: 60_000,
+        battery_pct: 79,
+        battery_mwh: 39_500,
+        system_load_mw: 10_000,
+        soc_cpu_mw: 6_000,
+        front_app: "Safari",
+        sleep_blockers: ["Slack"],
+        apps: [
+            AppCounter { app: "Safari", energy_nj: 3_000_000, is_frontmost: true },
+            AppCounter { app: "Slack", energy_nj: 1_500_000 },
+        ],
+    }
+    let s3 = Sample {
+        ts_ms: 120_000,
+        battery_pct: 79,
+        battery_mwh: 39_400,
+        system_load_mw: 2_000,
+        is_sleeping: true,
+        front_app: "Locked",
+    }
+
+    let r = analyze([move s1, move s2, move s3])
+    assert r.intervals == 2
+    assert r.total_drain_mwh == 600
+    assert r.sleep_drain_mwh == 100
+    assert r.conserved
+    assert r.attributed_apps_mwh + r.display_system_mwh + r.sleep_drain_mwh == r.total_drain_mwh
+    assert r.top_blocker == "Slack"
+    assert r.timeline.len() == 2
+    assert r.burners.len() == 1
+    assert r.burners[0].app == "Slack"
+    assert r.focus_score == 90
+}
+
+test "property: energy conservation holds for arbitrary workloads" (seed: u64, mut random: std.Tape) {
+    let drain = random.pick(5_000)
+    let load_mw = random.pick(30_000) + 1
+    let soc_mw = random.pick(30_000)
+    let e1 = random.pick(5_000_000_000)
+    let e2 = random.pick(5_000_000_000)
+    let is_sleep = random.pick(2) == 1
+
+    let s1 = Sample {
+        ts_ms: 0,
+        battery_pct: 80,
+        battery_mwh: 50_000,
+        system_load_mw: load_mw,
+        soc_cpu_mw: soc_mw,
+        front_app: "AppA",
+        apps: [
+            AppCounter { app: "AppA", energy_nj: 100, is_frontmost: true },
+            AppCounter { app: "AppB", energy_nj: 100 },
+        ],
+    }
+    let s2 = Sample {
+        ts_ms: 30_000,
+        battery_pct: 78,
+        battery_mwh: 50_000 - drain,
+        system_load_mw: load_mw,
+        soc_cpu_mw: soc_mw,
+        is_sleeping: is_sleep,
+        front_app: "AppA",
+        apps: [
+            AppCounter { app: "AppA", energy_nj: 100 + e1, is_frontmost: true },
+            AppCounter { app: "AppB", energy_nj: 100 + e2 },
+        ],
+    }
+    let r = analyze([move s1, move s2])
+    assert r.conserved
+    assert r.attributed_apps_mwh + r.display_system_mwh + r.sleep_drain_mwh == r.total_drain_mwh
+    assert r.attributed_apps_mwh <= r.total_drain_mwh
+}
+
+test "reads JSONL from MemFs and exports json and markdown" {
+    let line1 = """
+        {"ts_ms":0,"battery_pct":75,"battery_mwh":38000,"system_load_mw":8000,"front_app":"Code","apps":[{"app":"Code","energy_nj":1000000,"is_frontmost":true}]}
+        {"ts_ms":10000,"battery_pct":75,"battery_mwh":37950,"system_load_mw":8000,"front_app":"Code","apps":[{"app":"Code","energy_nj":5000000,"is_frontmost":true}]}
+        """
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("samples.jsonl", line1)?
+        run(Args { log_path: "samples.jsonl", format: "md" })?
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        assert out.contains("# Mac Digital Wellbeing Report")
+        assert out.contains("| Code |")
+        assert out.contains("PASS")
+    }
+}

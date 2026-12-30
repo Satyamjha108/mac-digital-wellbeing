@@ -1,0 +1,13 @@
+Package {
+    name: "wellbeing_wasm"
+    version: "0.2.0"
+    entry: "wellbeing_wasm.main"
+    ffi: Ffi {
+        symbols: [
+            "mdw_app_share_mwh",
+            "mdw_share_pct_x10",
+            "mdw_remainder_mwh",
+            "mdw_focus_score",
+        ]
+    }
+}

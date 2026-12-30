@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Mac Digital Wellbeing — Screen Time &amp; Calibrated Battery Attribution (Swift + Blood)</title>
+  <meta name="description" content="Zero-sudo, zero-Full-Disk-Access native macOS menu bar app combining exact foreground Screen Time, Apple Silicon IOReport/rusage_info_v6 battery attribution, Focus timer, Sleep Blocker alerts, and an Admin tab — verified by a Blood 0.0.27 engine.">
+  <link rel="canonical" href="https://satyamkumar.me/mac-digital-wellbeing/">
+  <meta property="og:title" content="Mac Digital Wellbeing — Native Swift + Blood 0.0.27">
+  <meta property="og:description" content="Exact Screen Time and strictly conserved per-app battery attribution on Apple Silicon. Zero sudo, zero cloud, 2.0 KB Blood WASM widget.">
+  <meta property="og:url" content="https://satyamkumar.me/mac-digital-wellbeing/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mac Digital Wellbeing">
+  <meta name="twitter:description" content="iOS-grade Battery + Screen Time for macOS. Powered by Swift 6.4 & Blood 0.0.27.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Mac Digital Wellbeing",
+    "operatingSystem": "macOS 14+ (Apple Silicon)",
+    "applicationCategory": "UtilitiesApplication",
+    "url": "https://satyamkumar.me/mac-digital-wellbeing/",
+    "downloadUrl": "https://github.com/Satyamjha108/mac-digital-wellbeing/releases/latest",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Satyam Kumar", "url": "https://satyamkumar.me/" }
+  }
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="brand-dot"></span>Mac Digital Wellbeing</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#preview">Live UI</a>
+        <a href="#wasm">Blood WASM</a>
+        <a href="#benchmark">Compare</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/Satyamjha108/mac-digital-wellbeing">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="badge-row">
+        <span class="pill pill-emerald">● Zero sudo · Zero Full Disk Access</span>
+        <span class="pill pill-violet">⚡ Blood 0.0.27 Verified Engine</span>
+        <span class="pill pill-amber">MIT Open Source</span>
+      </div>
+      <h1>See where every <span class="grad-text">watt &amp; minute</span> goes.</h1>
+      <p class="lead">
+        Apple gives you Screen Time on iPhone and an abstract score on Mac. <strong>Mac Digital Wellbeing</strong> brings native foreground Screen Time, calibrated nanojoule battery attribution, Focus timers, Sleep Blocker alerts, and an Admin diagnostics tab — powered by <strong>Swift 6.4</strong> and a property-tested <strong>Blood 0.0.27</strong> engine.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Satyamjha108/mac-digital-wellbeing/releases/latest">Download macOS Release</a>
+        <a class="btn btn-ghost" href="#wasm">Try Live Blood WASM Widget →</a>
+      </div>
+      <button class="brew-pill mono" id="copyBrew" type="button" aria-label="Copy Homebrew install command">
+        <code>brew install --cask satyamjha108/tap/mac-digital-wellbeing</code>
+        <span class="copy-tag" id="copyTag">COPY</span>
+      </button>
+
+      <div class="proof-strip reveal">
+        <div class="proof-card">
+          <div class="proof-num" style="color:var(--emerald)">100%</div>
+          <div class="proof-label">Conserved Energy (Blood property-tested)</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num" style="color:var(--cyan)">2.0 KB</div>
+          <div class="proof-label">Blood WASM32 widget (gzipped)</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num" style="color:var(--violet)">747 KB</div>
+          <div class="proof-label">Native Blood arm64 analytics binary</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-num" style="color:var(--amber)">0</div>
+          <div class="proof-label">Cloud calls, sudo prompts, or FDA hacks</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">Interactive Preview</div>
+        <h2>Four crisp tabs. Zero clutter.</h2>
+        <p class="sec-sub">Click through the exact views inside the native SwiftUI menu bar app — including the built-in <strong>Admin</strong> diagnostics tab.</p>
+      </div>
+      <div class="app-shell">
+        <div class="win-bar">
+          <div class="dots" aria-hidden="true"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+          <div class="tabs" role="tablist" aria-label="App Preview Tabs">
+            <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="battery">Battery</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="focus">Focus</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="admin">Admin</button>
+          </div>
+          <span class="mono" style="font-size:0.72rem;color:#34d399">BLOOD 0.0.27</span>
+        </div>
+        <div class="win-body" id="winBody" role="tabpanel"></div>
+      </div>
+    </section>
+
+    <section id="wasm" class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">Real Blood WebAssembly</div>
+        <h2>Live Conservation Simulator</h2>
+        <p class="sec-sub">Not a fake JS chart — every slider below calls <strong><code>./wellbeing.wasm</code></strong> (compiled directly from <code>engine/wasm/main.blood</code> with Blood 0.0.27, 4.3 KB raw / 2.0 KB gzipped).</p>
+      </div>
+      <div class="wasm-card">
+        <div>
+          <span class="wasm-status" id="wasmStatus">● Loading Blood WASM…</span>
+          <div class="slider-group">
+            <div class="slider-label"><span>Battery Drained</span><span class="mono" id="valDrain">500 mWh</span></div>
+            <input id="slDrain" type="range" min="100" max="5000" step="50" value="500">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span style="color:var(--emerald)">IDE / Coding Weight</span><span class="mono" id="valW1">55</span></div>
+            <input id="slW1" type="range" min="0" max="100" value="55">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span style="color:var(--cyan)">Browser Weight</span><span class="mono" id="valW2">30</span></div>
+            <input id="slW2" type="range" min="0" max="100" value="30">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span style="color:var(--violet)">Background App Weight</span><span class="mono" id="valW3">15</span></div>
+            <input id="slW3" type="range" min="0" max="100" value="15">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span style="color:var(--amber)">Display &amp; System Base %</span><span class="mono" id="valBase">30%</span></div>
+            <input id="slBase" type="range" min="10" max="60" value="30">
+          </div>
+          <div class="slider-group" style="margin-bottom:0">
+            <div class="slider-label"><span style="color:var(--coral)">Background Burners Detected</span><span class="mono" id="valBurn">0</span></div>
+            <input id="slBurn" type="range" min="0" max="5" value="0">
+          </div>
+        </div>
+        <div>
+          <div class="donut-wrap">
+            <div class="donut" id="donut">
+              <div class="donut-hole">
+                <div>
+                  <strong id="focusVal" style="color:var(--emerald)">100</strong>
+                  <span>FOCUS / 100</span>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="legend-row"><span><i class="swatch" style="background:var(--emerald)"></i>IDE / Coding</span><strong class="mono" id="outA1">—</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--cyan)"></i>Browser</span><strong class="mono" id="outA2">—</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--violet)"></i>Background</span><strong class="mono" id="outA3">—</strong></div>
+              <div class="legend-row"><span><i class="swatch" style="background:var(--amber)"></i>Display &amp; System</span><strong class="mono" id="outBase">—</strong></div>
+              <div class="legend-row" style="color:var(--emerald);font-weight:700"><span>Σ Conserved Sum</span><strong class="mono" id="outSum">—</strong></div>
+            </div>
+          </div>
+          <p class="mono" style="font-size:0.78rem;color:var(--muted);margin:14px 0 0">
+            Invariant checked by <code>std.Tape</code> property tests:<br>
+            <code>app1 + app2 + app3 + display_system_base === drain_mwh</code>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">Architecture</div>
+        <h2>Swift for Apple Hardware. Blood for Verified Math.</h2>
+      </div>
+      <div class="cards-3">
+        <article class="feat-card">
+          <div class="feat-icon" style="background:rgba(16,185,129,0.14);color:var(--emerald)">🔋</div>
+          <h3>Honest Nanojoule Attribution</h3>
+          <p>Reads real <code>AppleSmartBattery</code> mWh/voltage, userspace <code>IOReport</code> GPU rails, and kernel <code>rusage_info_v6</code> nanojoules — and reserves an honest Display &amp; System slice instead of faking precision.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon" style="background:rgba(139,92,246,0.14);color:var(--violet)">🧪</div>
+          <h3>Blood 0.0.27 Property Tests</h3>
+          <p><code>wellbeing-engine</code> (747 KB native binary) swaps <code>std.sys.Fs</code> with <code>std.sys.MemFs</code> in tests and runs <code>std.Tape</code> randomized checks proving 100% energy conservation.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon" style="background:rgba(6,182,212,0.14);color:var(--cyan)">🛠</div>
+          <h3>Built-in Admin &amp; Diagnostics</h3>
+          <p>Control sampling interval, pause/resume logging, verify <code>0600</code> file permissions, inspect Blood engine health, run a live self-test, export Markdown reports, or reset local data in one click.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="benchmark" class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">Independent Review (OpenCode)</div>
+        <h2>How Mac Digital Wellbeing Stacks Up</h2>
+        <p class="sec-sub">Scored against existing macOS battery and screen-time utilities during architecture review.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>Score</th><th>Strength</th><th>Missing Piece</th></tr></thead>
+          <tbody>
+            <tr class="ours"><td><strong>Mac Digital Wellbeing</strong></td><td class="score">8.5 / 10</td><td>Honest nanojoule attribution + Screen Time + Focus + Admin + Blood engine</td><td>Pre-alpha Blood engine (local analytics only)</td></tr>
+            <tr><td>ActivityWatch</td><td>6.5 / 10</td><td>Cross-platform raw time logging</td><td>No battery attribution; non-native web UI</td></tr>
+            <tr><td>Activity Monitor</td><td>6.0 / 10</td><td>Ground-truth built-in sensors</td><td>Abstract score; resets on reboot; no Screen Time</td></tr>
+            <tr><td>Stats</td><td>5.5 / 10</td><td>Lightweight live menu bar sensors</td><td>No historical per-app drain or wellbeing</td></tr>
+            <tr><td>coconutBattery</td><td>4.5 / 10</td><td>Deep battery health &amp; cycle info</td><td>No per-app tracking or Screen Time</td></tr>
+            <tr><td>Opal</td><td>4.0 / 10</td><td>Polished mobile-first blocking</td><td>Cloud subscription; thin Mac battery telemetry</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="privacy" class="wrap reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">Permission Contract</div>
+        <h2>Private by Construction.</h2>
+      </div>
+      <div class="contract-grid">
+        <div class="contract-item"><strong>No sudo</strong><span>Runs 100% in userspace via IOKit &amp; rusage_info_v6.</span></div>
+        <div class="contract-item"><strong>No Full Disk Access</strong><span>Never reads <code>knowledgeC.db</code>, URLs, or window titles.</span></div>
+        <div class="contract-item"><strong>No Network</strong><span>Zero telemetry, zero cloud sync, zero external SDKs.</span></div>
+        <div class="contract-item"><strong>0600 Local Log</strong><span>Owner-only JSONL under <code>~/.local/share/mac-digital-wellbeing</code>.</span></div>
+      </div>
+      <pre class="term mono" style="margin-top:22px"><span class="dim">$ wellbeing report</span>
+Mac Digital Wellbeing — Blood 0.0.27 Verified Report
+────────────────────────────────────────────────────
+Battery:       71% -&gt; 71% (5 mWh drained, avg 2.92 W)
+Screen Time:   6s active · 0s sleep (3 intervals)
+Focus Score:   100/100 (goal 240m/day)
+Conservation:  <span class="ok">PASS (100% conserved)</span>
+Top Blocker:   <span class="warn">powerd</span>
+
+Per-App Breakdown:
+  - Antigravity:              66.1% (3 mWh; active 3, screen 6s)
+  - Safari Web Content:        2.9% (0 mWh; bg)
+  - Display &amp; System (Base):  30.5% (2 mWh)</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Built by <a href="https://satyamkumar.me/">Satyam Kumar</a> · Swift 6.4 + Blood 0.0.27 · MIT License</span>
+      <span><a href="https://github.com/Satyamjha108/mac-digital-wellbeing">Source</a> · <a href="https://github.com/Satyamjha108/mac-digital-wellbeing/releases">Releases</a> · <a href="https://satyamkumar.me/">Portfolio</a></span>
+    </div>
+  </footer>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

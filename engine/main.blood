@@ -1,0 +1,47 @@
+namespace wellbeing_engine
+
+@derive(cli.Command)
+pub struct Args {
+    @cli.Command(positional: true, help: "Path to samples.jsonl")
+    log_path: str,
+    @cli.Command(long: "format", help: "Output format: text, json, or md", default: "text")
+    format: str,
+}
+
+pub fn run(args: Args) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let text = std.sys.Fs.read_text(args.log_path)?
+    let samples = parse_jsonl(text)?
+    let report = analyze(samples)
+    if args.format == "json" {
+        let encoded = std.json.encode(report)
+        std.sys.Stdio.write_out("$encoded\n")?
+    } else if args.format == "md" {
+        let rendered = format_markdown(report)
+        std.sys.Stdio.write_out(rendered)?
+    } else {
+        let rendered = format_text(report)
+        std.sys.Stdio.write_out(rendered)?
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    try {
+        let args = cli.parse<Args>(std.os.args())?
+        run(args)?
+        0
+    } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("wellbeing-engine: io error reading $path")
+            1
+        },
+        std.Malformed { at } => {
+            std.sys.Stdio.eprintln("wellbeing-engine: invalid UTF-8 at byte $at")
+            1
+        },
+        std.json.Bad { at, .. } => {
+            std.sys.Stdio.eprintln("wellbeing-engine: bad json at offset $at")
+            1
+        },
+        u => cli.report(u),
+    }
+}
