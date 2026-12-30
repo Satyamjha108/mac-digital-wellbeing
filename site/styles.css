@@ -779,8 +779,8 @@ code, kbd, samp, pre { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .reveal {
-      opacity: 0;
-      transform: translateY(18px);
+      opacity: 0.92;
+      transform: translateY(14px);
       animation: mdw-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
