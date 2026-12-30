@@ -28,7 +28,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 
   <script>
@@ -40,6 +40,16 @@
     })();
   </script>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Satyam Kumar", "item": "https://satyamkumar.me/" },
+      { "@type": "ListItem", "position": 2, "name": "Mac Digital Wellbeing", "item": "https://satyamkumar.me/mac-digital-wellbeing/" }
+    ]
+  }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -228,6 +238,37 @@
         <p class="fig-caption">
           Sample data from a real afternoon on Apple Silicon. The same numbers the CLI exports; nothing here is staged.
         </p>
+
+        <div class="shot-grid reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;margin-top:32px;max-width:860px">
+          <figure style="margin:0;border:1px solid var(--rule);background:var(--bg-1,#181713);padding:12px">
+            <img
+              src="./assets/app-overview.png"
+              alt="Overview tab: Focus dial, 4.67 W live draw, top apps battery share, and Blood conservation check summing 5976 + 2574 + 0 = 8550 mWh"
+              width="394"
+              height="500"
+              loading="lazy"
+              decoding="async"
+              style="width:100%;height:auto;display:block;border:1px solid var(--rule)"
+            />
+            <figcaption class="fig-caption" style="margin-top:10px;text-align:left">
+              Overview tab. Rendered from the app's SwiftUI views (ImageRenderer, 2x). Sample data: real session on an Apple Silicon MacBook (66% to 51%, 8550 mWh).
+            </figcaption>
+          </figure>
+          <figure style="margin:0;border:1px solid var(--rule);background:var(--bg-1,#181713);padding:12px">
+            <img
+              src="./assets/app-battery.png"
+              alt="Battery tab: live wattage bars from samples.jsonl, voltage 13.13 V, current -395 mA, GPU rail 0.15 W, and honest residual split table"
+              width="394"
+              height="500"
+              loading="lazy"
+              decoding="async"
+              style="width:100%;height:auto;display:block;border:1px solid var(--rule)"
+            />
+            <figcaption class="fig-caption" style="margin-top:10px;text-align:left">
+              Battery tab. Real measured system_load_mw bars from samples.jsonl plus live IOKit health (100.3%, 70 cycles) and GPU rail (0.15 W).
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -468,7 +509,21 @@
   Safari Web Content         <span class="num">2.9%</span>  <span class="num">0 mWh</span>  background
   Display &amp; system residual <span class="num">30.5%</span>  <span class="num">2 mWh</span>  <span class="dim">not metered by macOS</span></pre>
         </div>
-        <p class="fig-caption">Also: <span class="mono">--json</span> for machines, <span class="mono">--md</span> for sharing. Exported locally, always.</p>
+        <div class="term reveal" style="margin-top:18px">
+          <div class="term-bar" aria-hidden="true">
+            <i style="background:var(--vermilion)"></i><i style="background:var(--ochre)"></i><i style="background:var(--sage)"></i>
+            <span class="term-title">zsh · wellbeing battery</span>
+          </div>
+          <pre><span class="cmd">$ wellbeing battery</span>
+<span class="k">State:</span>         On Battery (100%)
+<span class="k">Power Draw:</span>    <span class="num">4.67 W</span> (13127 mV, -395 mA)
+<span class="k">Capacity:</span>      4472 / 4641 mAh (58.70 / 60.92 Wh)
+<span class="k">Health:</span>        <span class="pos">100.3%</span> of 4629 mAh design · 70 cycles
+<span class="k">ETA:</span>           12h 27m
+<span class="k">SoC Rails:</span>     GPU <span class="num">0.15 W</span> (IOReport; CPU/ANE restricted without sudo)
+<span class="k">Sleep Block:</span>   Safari, coreaudiod, powerd, runningboardd</pre>
+        </div>
+        <p class="fig-caption">Captured live on an Apple Silicon MacBook Air, 2026-12-30, macOS 27.3. Also: <span class="mono">--json</span> for machines, <span class="mono">--md</span> for sharing.</p>
       </div>
     </section>
 
@@ -490,7 +545,7 @@
             <p class="faq-a">Every sample reads the battery's real mWh and voltage from IOKit, the GPU power rail from IOReport, and each process's cumulative CPU energy in nanojoules from the kernel (<code>proc_pid_rusage</code>, <code>RUSAGE_INFO_V6</code>). Intervals where macOS hides the CPU rail fall back to CPU-time, wakeup and disk-I/O weights.</p>
           </details>
           <details>
-            <summary>What is the “display &amp; system” residual?</summary>
+            <summary>What is the 'display &amp; system' residual?</summary>
             <p class="faq-a">The honest part. macOS exposes no per-app meters for the backlight, Wi-Fi radio, speakers or shared DRAM, so their cost cannot be attributed to any app. Mac Digital Wellbeing prints that slice as a residual instead of quietly folding it into app numbers. A battery app claiming exact per-app milliwatts is decorating a guess.</p>
           </details>
           <details>

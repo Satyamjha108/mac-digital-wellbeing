@@ -19,6 +19,23 @@ Built with **Swift 6** (toolchain `6.0`, tested on macOS 15 CI) and **Blood `0.0
 
 </div>
 
+<p align="center">
+  <img src="./site/assets/app-overview.png" width="380" alt="Mac Digital Wellbeing Overview tab rendered from SwiftUI views (2x)" />
+  &nbsp;&nbsp;
+  <img src="./site/assets/app-battery.png" width="380" alt="Mac Digital Wellbeing Battery tab rendered from SwiftUI views (2x)" />
+</p>
+<p align="center"><sub>Rendered from the app's SwiftUI views (<code>ImageRenderer</code>, 2x). Real session data from an Apple Silicon MacBook (66% to 51%, 8550 mWh drained, <code>5976 + 2574 + 0 = 8550</code> conserved).</sub></p>
+
+```text
+$ wellbeing battery
+State:         On Battery (100%)
+Power Draw:    4.67 W (13127 mV, -395 mA)
+Capacity:      4472 / 4641 mAh (58.70 / 60.92 Wh)
+Health:        100.3% of 4629 mAh design · 70 cycles
+SoC Rails:     GPU 0.15 W (IOReport; CPU/ANE restricted without sudo)
+Sleep Block:   Safari, coreaudiod, powerd, runningboardd
+```
+
 ---
 
 ## Why Mac Digital Wellbeing?
@@ -52,7 +69,7 @@ Verified continuously by Blood's randomized `std.Tape` property-based test (`eng
 brew install --cask satyamjha108/tap/mac-digital-wellbeing
 ```
 
-*(Builds are ad-hoc signed rather than Apple Developer ID notarized; if Gatekeeper prompts on first launch, allow via System Settings &rarr; Privacy &amp; Security.)*
+*(Ad-hoc signed. Developer ID notarization is the one paid external dependency ($99/yr Apple Developer Program); tracked for v0.4. Until then, allow via System Settings &rarr; Privacy &amp; Security on first launch.)*
 
 ## Build &amp; Verify From Source
 

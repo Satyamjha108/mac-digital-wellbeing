@@ -80,12 +80,29 @@ const TAB_CONTENT = {
 };
 
 const winBody = document.getElementById("winBody");
-const tabBtns = document.querySelectorAll(".tab-btn");
-function selectTab(name) {
-  tabBtns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+function selectTab(name, moveFocus = false) {
+  tabBtns.forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.setAttribute("aria-selected", String(active));
+    b.setAttribute("tabindex", active ? "0" : "-1");
+    if (active && moveFocus) b.focus();
+  });
   winBody.innerHTML = TAB_CONTENT[name] || TAB_CONTENT.overview;
 }
-tabBtns.forEach((btn) => btn.addEventListener("click", () => selectTab(btn.dataset.tab)));
+tabBtns.forEach((btn, idx) => {
+  btn.addEventListener("click", () => selectTab(btn.dataset.tab));
+  btn.addEventListener("keydown", (e) => {
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % tabBtns.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + tabBtns.length) % tabBtns.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabBtns.length - 1;
+    else return;
+    e.preventDefault();
+    selectTab(tabBtns[next].dataset.tab, true);
+  });
+});
 selectTab("overview");
 
 // Copy Homebrew pill
