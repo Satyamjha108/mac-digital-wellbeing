@@ -285,20 +285,97 @@ final class HoverState: ObservableObject {
     @Published var hovered = false
 }
 
+struct WellbeingVisualEffectView: NSViewRepresentable {
+    var material: NSVisualEffectView.Material = .popover
+    var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
+    var state: NSVisualEffectView.State = .active
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = material
+        view.blendingMode = blendingMode
+        view.state = state
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.material = material
+        nsView.blendingMode = blendingMode
+        nsView.state = state
+    }
+}
+
+struct WellbeingJewelIcon: View {
+    let symbol: String
+    let topColor: Color
+    let bottomColor: Color
+    var size: CGFloat = 22
+
+    var body: some View {
+        let radius = size * 0.27
+        ZStack {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(LinearGradient(colors: [topColor, bottomColor], startPoint: .top, endPoint: .bottom))
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white.opacity(0.45), location: 0.0),
+                            .init(color: .white.opacity(0.08), location: 0.5),
+                            .init(color: .black.opacity(0.16), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.5
+                )
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.48, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: bottomColor.opacity(0.32), radius: 3, x: 0, y: 1.5)
+    }
+}
+
 struct EditorialPlate<Content: View>: View {
     let accent: Color
     @ViewBuilder let content: () -> Content
     @StateObject private var state = HoverState()
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         content()
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.bgPlane)
-            .overlay(
-                Rectangle()
-                    .stroke(state.hovered ? accent : Palette.rule, lineWidth: 1)
+            .background(
+                ZStack {
+                    shape.fill(Color.white.opacity(state.hovered ? 0.11 : 0.07))
+                    shape.fill(
+                        RadialGradient(
+                            colors: [accent.opacity(state.hovered ? 0.22 : 0.10), Color.clear],
+                            center: .topLeading,
+                            startRadius: 4,
+                            endRadius: 180
+                        )
+                    )
+                }
             )
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: state.hovered ? accent.opacity(0.58) : .white.opacity(0.24), location: 0.0),
+                            .init(color: .white.opacity(0.06), location: 0.48),
+                            .init(color: .white.opacity(0.10), location: 1.0)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.5
+                )
+            )
+            .clipShape(shape)
             .animation(.easeOut(duration: 0.16), value: state.hovered)
             .onHover { state.hovered = $0 }
     }
@@ -339,100 +416,132 @@ struct DialRing: View {
 
 struct DashboardView: View {
     @ObservedObject var model: WellbeingModel
+    @Namespace private var tabNS
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider().overlay(Palette.rule)
-            tabBar
-            Divider().overlay(Palette.rule)
+        ZStack {
+            WellbeingVisualEffectView(material: .popover, blendingMode: .behindWindow, state: .active)
+                .ignoresSafeArea()
+            RadialGradient(
+                colors: [model.selectedTab.accent.opacity(0.18), Color.clear],
+                center: .topTrailing,
+                startRadius: 16,
+                endRadius: 340
+            )
+            .ignoresSafeArea()
+            .animation(.easeOut(duration: 0.35), value: model.selectedTab)
 
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 10) {
-                    switch model.selectedTab {
-                    case .overview: overviewTab
-                    case .battery: batteryTab
-                    case .focus: focusTab
-                    case .admin: adminTab
-                    }
-                }
-                .padding(12)
-                .id(model.selectedTab)
-                .transition(.opacity)
-            }
-            .animation(.easeOut(duration: 0.18), value: model.selectedTab)
-
-            if let toast = model.statusToast {
-                Text(toast)
-                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Palette.bgVoid)
+            VStack(spacing: 0) {
+                header
+                tabBar
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .frame(maxWidth: .infinity)
-                    .background(Palette.copper)
-                    .transition(.opacity)
-            }
+                    .padding(.bottom, 8)
 
-            Divider().overlay(Palette.rule)
-            footer
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        switch model.selectedTab {
+                        case .overview: overviewTab
+                        case .battery: batteryTab
+                        case .focus: focusTab
+                        case .admin: adminTab
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+                    .id(model.selectedTab)
+                    .transition(.opacity)
+                }
+                .scrollContentBackground(.hidden)
+                .animation(.easeOut(duration: 0.18), value: model.selectedTab)
+
+                if let toast = model.statusToast {
+                    Text(toast)
+                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .frame(maxWidth: .infinity)
+                        .background(Palette.copper.opacity(0.92))
+                        .transition(.opacity)
+                }
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.10))
+                    .frame(height: 0.5)
+                footer
+            }
         }
-        .frame(width: 394, height: 530)
-        .background(Palette.bgVoid)
+        .frame(width: 404, height: 544)
         .foregroundStyle(Palette.bone)
-        .preferredColorScheme(.dark)
     }
 
     private var header: some View {
-        HStack {
-            HStack(spacing: 8) {
-                Rectangle()
-                    .fill(Palette.copper)
-                    .frame(width: 9, height: 9)
+        HStack(spacing: 9) {
+            WellbeingJewelIcon(
+                symbol: model.selectedTab.icon,
+                topColor: model.selectedTab.accent.opacity(0.98),
+                bottomColor: model.selectedTab.accent.opacity(0.75),
+                size: 26
+            )
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Mac Digital Wellbeing")
-                    .font(.system(size: 15, weight: .semibold, design: .serif))
-                    .foregroundStyle(Palette.bone)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.primary)
+                Text("v0.3.0 · Blood Engine")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(Palette.sage)
             }
             Spacer()
-            Text("v0.3.0 · BLOOD")
-                .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                .foregroundStyle(Palette.sage)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .overlay(Rectangle().stroke(Palette.sage.opacity(0.6), lineWidth: 1))
+            if let b = model.battery {
+                Text("\(b.percent)%")
+                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ochre)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Palette.ochre.opacity(0.18)))
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(Palette.bgPlane)
     }
 
     private var tabBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 3) {
             ForEach(DashboardTab.allCases) { tab in
                 let active = model.selectedTab == tab
                 Button {
-                    withAnimation(.easeOut(duration: 0.16)) {
+                    withAnimation(.snappy(duration: 0.22)) {
                         model.selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 4) {
-                        HStack(spacing: 4) {
-                            Image(systemName: tab.icon)
-                                .font(.system(size: 10, weight: .semibold))
-                            Text(tab.rawValue.uppercased())
-                                .font(.system(size: 9.5, weight: active ? .bold : .medium, design: .monospaced))
-                        }
-                        .foregroundStyle(active ? tab.accent : Palette.muted)
-                        Rectangle()
-                            .fill(active ? tab.accent : .clear)
-                            .frame(height: 2)
+                    HStack(spacing: 4) {
+                        Image(systemName: tab.icon)
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(tab.rawValue)
+                            .font(.system(size: 10.5, weight: active ? .semibold : .medium))
                     }
+                    .foregroundStyle(active ? .primary : .secondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
+                    .padding(.vertical, 6)
+                    .background {
+                        if active {
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(tab.accent.opacity(0.24))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.24), lineWidth: 0.5)
+                                )
+                                .matchedGeometryEffect(id: "mdw-tab-pill", in: tabNS)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
             }
         }
-        .background(Palette.bgVoid)
+        .padding(3)
+        .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
     }
 
     private var overviewTab: some View {
